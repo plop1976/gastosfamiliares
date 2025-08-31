@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<!-- saved from url=(0078)file:///C:/Users/rom/Pictures/control%20de%20gastos/Control%20de%20Gastos.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Gastos</title>
+    <style>
+        /* Paleta de Colores Moderna y Temática Oscura */
+        :root {
+            --dark-bg: #1a1a2e; /* Azul oscuro profundo */
+            --dark-card-bg: #16213e; /* Azul oscuro un poco más claro para tarjetas */
+            --accent-primary: #7f5af0; /* Morado/Fucsia moderno para acentos principales */
+            --accent-secondary: #2cb67d; /* Verde para PIX y botones de acción positivos */
+            --accent-tertiary: #00bcd4; /* Celeste para botones de pago */
+            --accent-quaternary: #ffb300; /* Amarillo/Naranja para algunos acentos */
+            --text-color: #e0e6ed; /* Texto principal claro */
+            --subtle-text-color: #a0a0a0; /* Texto secundario/descripciones */
+            --border-color: #253150; /* Borde sutil para elementos */
+            --hover-shadow: 0 10px 25px rgba(0, 0, 0, 0.6); /* Sombra más pronunciada al pasar el ratón */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            align-items: center; /* Centra el contenido principal */
+        }
+
+        /* Header Moderno y Centrado */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%); /* Degradado azul oscuro */
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 1200px; /* Ancho máximo para el header */
+        }
+
+        header h1 {
+            margin-bottom: 12px;
+            color: var(--accent-primary); /* Nuevo color principal */
+            font-size: 2.8em;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            color: #c0c0c0; /* Gris claro para el subtítulo */
+            opacity: 0.9;
+        }
+
+        /* Contenedor con Distribución 2x2 */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* Dos columnas */
+            gap: 25px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px; /* Ancho máximo para el contenedor */
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Tarjetas (Cards) Modernas */
+        .card {
+            background-color: var(--dark-card-bg);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Para que el borde superior no se salga */
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--accent-primary); /* Borde principal */
+            color: var(--accent-primary);
+            font-size: 1.9em;
+        }
+
+        /* Bordes Superiores de Colores para Identificación */
+        .card-common { border-top: 5px solid var(--accent-primary); }
+        .card-maria { border-top: 5px solid var(--accent-primary); } /* Maria con el color principal */
+        .card-maloryc { border-top: 5px solid var(--accent-tertiary); } /* Celeste para Maloryc */
+        .card-romulo { border-top: 5px solid var(--accent-secondary); } /* Verde para Rômulo */
+
+        /* Botones de Pago Estilizados */
+        .payment-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .payment-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: all 0.2s ease;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .payment-btn:hover {
+            opacity: 0.95;
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(115%);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .btn-pix { background-color: var(--accent-secondary); } /* Verde PIX */
+        .btn-credito { background-color: var(--accent-tertiary); } /* Celeste Crédito */
+        .btn-debito { background-color: #6a8caf; } /* Azul Débito (mantenido) */
+        .btn-efectivo { background-color: #90caf9; } /* Azul Claro Efectivo (mantenido) */
+
+        /* Listas de Gastos con Botones de Eliminar Individuales */
+        .expenses-list {
+            margin-top: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            background-color: var(--dark-card-bg);
+            flex-grow: 1;
+        }
+
+        .expense-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; /* Para poner el botón a la derecha */
+            gap: 10px;
+        }
+
+        .expense-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .expense-content { /* Contenedor para el texto del gasto */
+            flex-grow: 1;
+        }
+
+        .expense-type {
+            font-weight: bold;
+            color: var(--accent-primary);
+            font-size: 1.05em;
+        }
+
+        .expense-obs {
+            font-style: italic;
+            color: var(--subtle-text-color);
+            margin: 4px 0;
+            font-size: 0.9em;
+        }
+
+        .expense-date {
+            font-size: 0.8em;
+            color: var(--subtle-text-color);
+        }
+
+        /* Botón de eliminar individual */
+        .btn-delete-individual {
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em; /* Tamaño del icono de papelera */
+            color: var(--accent-primary); /* Color del icono */
+            padding: 5px;
+            transition: color 0.2s ease, transform 0.2s ease;
+            flex-shrink: 0; /* Evita que se encoja */
+        }
+        .btn-delete-individual:hover {
+            color: #e53935; /* Rojo al pasar el ratón */
+            transform: scale(1.2);
+        }
+        .btn-delete-individual::before { /* Simula un icono de papelera */
+            content: '🗑️'; /* Emoji de papelera */
+        }
+
+
+        /* Totales y Desglose Mejorados */
+        .total {
+            font-weight: bold;
+            font-size: 1.3em;
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            background-color: var(--dark-card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+        .total:hover {
+             background-color: #2a2a2a;
+        }
+
+        .breakdown {
+            margin-top: 12px;
+            padding: 12px;
+            background-color: var(--dark-card-bg);
+            border-radius: 8px;
+            font-size: 0.95em;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .breakdown div {
+            margin-bottom: 8px;
+            color: var(--subtle-text-color);
+        }
+        .breakdown div:first-child { color: var(--accent-primary); font-weight: bold; }
+        .breakdown div:nth-child(2) { color: var(--accent-secondary); font-weight: bold; }
+
+        /* Botones de Acción (Excluir Todo / Imprimir) */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .action-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-basis: 48%;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+
+        .btn-delete { /* Botón "Excluir Todo" */
+            background-color: #e53935; /* Rojo más atractivo */
+            color: white;
+        }
+        .btn-delete:hover {
+            background-color: #c62828;
+            box-shadow: 0 4px 10px rgba(229, 57, 53, 0.5);
+        }
+
+        .btn-print {
+            background-color: var(--accent-secondary); /* Verde PIX */
+            color: white;
+        }
+        .btn-print:hover {
+            background-color: #239b68;
+            box-shadow: 0 4px 10px rgba(44, 182, 125, 0.5);
+        }
+
+        /* Modales Renovados */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background-color: var(--dark-card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--accent-primary);
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+
+        .input-group input,
+        .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            font-size: 1em;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .input-group input:focus,
+        .input-group textarea:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(127, 90, 240, 0.4);
+            outline: none;
+        }
+
+        .input-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        /* Estilos específicos para el modal de eliminación */
+        #individual-delete-options {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 10px;
+        }
+
+        #individual-delete-options .expense-item { /* Reutiliza estilos de expense-item */
+            border-bottom: none; /* Evita bordes repetidos */
+            padding: 8px 0;
+            align-items: flex-start; /* Alinea el checkbox y el texto por arriba */
+            justify-content: flex-start; /* Alinea todo a la izquierda */
+        }
+
+        #individual-delete-options label {
+            display: flex;
+            align-items: flex-start; /* Alinea el checkbox y el contenido por arriba */
+            gap: 10px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #individual-delete-options input[type="checkbox"] {
+            margin-top: 2px;
+        }
+
+        /* Botón para eliminar seleccionados (oculto, ya no se usa en este flujo) */
+        .btn-delete-selected {
+            display: none;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        /* Sección de Impresión */
+        .print-section {
+            display: none;
+            width: 100%;
+            color: #000;
+            background-color: white;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+
+        .print-section h1, .print-section h2, .print-section h3 {
+            color: #333;
+        }
+
+        .print-section h1 { text-align: center; margin-bottom: 30px; font-size: 2.8em; }
+        .print-section h2 { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #ccc; font-size: 1.8em; }
+        .print-section h3 { margin-bottom: 10px; font-size: 1.3em; }
+        .print-section ul { list-style-type: disc; padding-left: 25px; }
+        .print-section li { margin-bottom: 8px; font-size: 1.05em; }
+        .print-section p { margin-bottom: 10px; font-size: 1.05em; }
+        .print-section span { font-weight: bold; }
+
+        /* Media Query para Impresión */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-section, .print-section * {
+                visibility: visible;
+            }
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: white;
+                color: black;
+                padding: 20px;
+                box-sizing: border-box;
+            }
+            header, footer, .container, .actions, .modal, .payment-buttons, .input-group, .modal-buttons {
+                display: none !important;
+            }
+            .print-section { display: block !important; }
+            .print-section > h1, .print-section > div { display: block !important; }
+            .print-section h2 { display: block !important; }
+            .print-section h3 { display: block !important; }
+            .print-section ul { display: block !important; }
+            .print-section p { display: block !important; }
+        }
+
+        /* Footer Estilizado */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--subtle-text-color);
+            font-size: 0.95em;
+            background-color: var(--dark-card-bg);
+            border-radius: 12px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 1200px; /* Coincide con header y container */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Scrollbar Personalizado */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--dark-card-bg);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary); /* Color principal para el scroll */
+            border-radius: 5px;
+            border: 2px solid var(--dark-bg); /* Borde del mismo color del fondo */
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b46c1; /* Morado más oscuro al pasar el ratón */
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Control de Gastos Compartidos</h1>
+        <p>Gestiona los gastos de Maria, Maloryc y Rômulo</p>
+    </header>
+
+    <div class="container">
+        <div class="card card-maria">
+            <h2>Maria</h2>
+            <div class="payment-buttons">
+                <button class="payment-btn btn-pix" onclick="openModal(&#39;maria&#39;, &#39;PIX&#39;)">PIX</button>
+                <button class="payment-btn btn-credito" onclick="openModal(&#39;maria&#39;, &#39;Crédito&#39;)">Crédito</button>
+                <button class="payment-btn btn-debito" onclick="openModal(&#39;maria&#39;, &#39;Débito&#39;)">Débito</button>
+                <button class="payment-btn btn-efectivo" onclick="openModal(&#39;maria&#39;, &#39;Efectivo&#39;)">Efectivo</button>
+            </div>
+            <h3>Gastos:</h3>
+            <div class="expenses-list" id="maria-expenses"></div>
+            <div class="breakdown" id="maria-breakdown">
+                <div>Gastos personales: 0,00&nbsp;BRL</div>
+                <div>Parte de gastos comunes: 0,00&nbsp;BRL</div>
+            </div>
+            <div class="total" id="maria-total">Total: 0,00&nbsp;BRL</div>
+            <div class="actions">
+                <button class="action-btn btn-delete" onclick="openDeleteModal(&#39;maria&#39;)">Excluir Todo</button>
+                <button class="action-btn btn-print" onclick="printReport()">Imprimir</button>
+            </div>
+        </div>
+
+        <div class="card card-maloryc">
+            <h2>Maloryc</h2>
+            <div class="payment-buttons">
+                <button class="payment-btn btn-pix" onclick="openModal(&#39;maloryc&#39;, &#39;PIX&#39;)">PIX</button>
+                <button class="payment-btn btn-credito" onclick="openModal(&#39;maloryc&#39;, &#39;Crédito&#39;)">Crédito</button>
+                <button class="payment-btn btn-debito" onclick="openModal(&#39;maloryc&#39;, &#39;Débito&#39;)">Débito</button>
+                <button class="payment-btn btn-efectivo" onclick="openModal(&#39;maloryc&#39;, &#39;Efectivo&#39;)">Efectivo</button>
+            </div>
+            <h3>Gastos:</h3>
+            <div class="expenses-list" id="maloryc-expenses"></div>
+            <div class="breakdown" id="maloryc-breakdown">
+                <div>Gastos personales: 0,00&nbsp;BRL</div>
+                <div>Parte de gastos comunes: 0,00&nbsp;BRL</div>
+            </div>
+            <div class="total" id="maloryc-total">Total: 0,00&nbsp;BRL</div>
+            <div class="actions">
+                <button class="action-btn btn-delete" onclick="openDeleteModal(&#39;maloryc&#39;)">Excluir Todo</button>
+                <button class="action-btn btn-print" onclick="printReport()">Imprimir</button>
+            </div>
+        </div>
+
+        <div class="card card-romulo">
+            <h2>Rômulo</h2>
+            <div class="payment-buttons">
+                <button class="payment-btn btn-pix" onclick="openModal(&#39;romulo&#39;, &#39;PIX&#39;)">PIX</button>
+                <button class="payment-btn btn-credito" onclick="openModal(&#39;romulo&#39;, &#39;Crédito&#39;)">Crédito</button>
+                <button class="payment-btn btn-debito" onclick="openModal(&#39;romulo&#39;, &#39;Débito&#39;)">Débito</button>
+                <button class="payment-btn btn-efectivo" onclick="openModal(&#39;romulo&#39;, &#39;Efectivo&#39;)">Efectivo</button>
+            </div>
+            <h3>Gastos:</h3>
+            <div class="expenses-list" id="romulo-expenses"></div>
+            <div class="breakdown" id="romulo-breakdown">
+                <div>Gastos personales: 0,00&nbsp;BRL</div>
+                <div>Parte de gastos comunes: 0,00&nbsp;BRL</div>
+            </div>
+            <div class="total" id="romulo-total">Total: 0,00&nbsp;BRL</div>
+            <div class="actions">
+                <button class="action-btn btn-delete" onclick="openDeleteModal(&#39;romulo&#39;)">Excluir Todo</button>
+                <button class="action-btn btn-print" onclick="printReport()">Imprimir</button>
+            </div>
+        </div>
+
+        <div class="card card-common">
+            <h2>Gastos Comunes</h2>
+            <div class="payment-buttons">
+                <button class="payment-btn btn-pix" onclick="openModal(&#39;comun&#39;, &#39;PIX&#39;)">PIX</button>
+                <button class="payment-btn btn-credito" onclick="openModal(&#39;comun&#39;, &#39;Crédito&#39;)">Crédito</button>
+                <button class="payment-btn btn-debito" onclick="openModal(&#39;comun&#39;, &#39;Débito&#39;)">Débito</button>
+                <button class="payment-btn btn-efectivo" onclick="openModal(&#39;comun&#39;, &#39;Efectivo&#39;)">Efectivo</button>
+            </div>
+            <h3>Gastos:</h3>
+            <div class="expenses-list" id="comun-expenses"></div>
+            <div class="total" id="comun-total">Total: 0,00&nbsp;BRL</div>
+            <div class="total" id="comun-individual">Cada uno: 0,00&nbsp;BRL</div>
+            <div class="actions">
+                <button class="action-btn btn-delete" onclick="openDeleteModal(&#39;comun&#39;)">Excluir Todo</button>
+                <button class="action-btn btn-print" onclick="printReport()">Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar gastos -->
+    <div class="modal" id="expenseModal" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modal-title">Añadir gasto en PIX - Maria</h3>
+            <div class="input-group">
+                <label for="amount">Valor (R$):</label>
+                <input type="number" id="amount" placeholder="Ingrese el valor" step="0.01" min="0">
+            </div>
+            <div class="input-group">
+                <label for="observation">Observación:</label>
+                <textarea id="observation" placeholder="Descripción del gasto (opcional)"></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="action-btn btn-delete" onclick="closeModal()">Cancelar</button>
+                <button class="action-btn btn-print" onclick="addExpense()">Añadir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para excluir gastos -->
+    <div class="modal" id="deleteModal" style="display: none;">
+        <div class="modal-content">
+            <h3 id="delete-modal-title">Excluir gastos de Gastos Comunes</h3>
+            <div class="input-group">
+                <label for="pin">PIN de seguridad:</label>
+                <input type="password" id="pin" placeholder="Ingrese el PIN">
+            </div>
+            <div class="input-group">
+                <label>Seleccione los gastos a excluir:</label>
+                <div id="individual-delete-options"><div class="expense-item">
+                    <label for="delete-cb-1756651081263">
+                        <input type="checkbox" id="delete-cb-1756651081263" class="individual-expense-checkbox" data-expense-id="1756651081263" data-person="comun" onchange="handleSelectionChange()">
+                        <div class="expense-content">
+                            <div class="expense-type">PIX: 300,00&nbsp;BRL</div>
+                            <div class="expense-obs">luz</div>
+                            <div class="expense-date">31/8/2025, 11:38:01</div>
+                        </div>
+                    </label>
+                </div><div class="expense-item">
+                    <label for="delete-cb-1756651143383">
+                        <input type="checkbox" id="delete-cb-1756651143383" class="individual-expense-checkbox" data-expense-id="1756651143383" data-person="comun" onchange="handleSelectionChange()">
+                        <div class="expense-content">
+                            <div class="expense-type">PIX: 1200,00&nbsp;BRL</div>
+                            <div class="expense-obs">alquiler</div>
+                            <div class="expense-date">31/8/2025, 11:39:03</div>
+                        </div>
+                    </label>
+                </div><div class="expense-item">
+                    <label for="delete-cb-1756651226783">
+                        <input type="checkbox" id="delete-cb-1756651226783" class="individual-expense-checkbox" data-expense-id="1756651226783" data-person="comun" onchange="handleSelectionChange()">
+                        <div class="expense-content">
+                            <div class="expense-type">Crédito: 500,00&nbsp;BRL</div>
+                            <div class="expense-obs">salida</div>
+                            <div class="expense-date">31/8/2025, 11:40:26</div>
+                        </div>
+                    </label>
+                </div></div>
+                <button class="btn-delete-selected" onclick="deleteSelectedExpenses()" id="deleteSelectedBtn" style="display: block;">Excluir Seleccionados</button>
+            </div>
+            <div class="modal-buttons">
+                <button class="action-btn btn-delete" onclick="closeDeleteModal()">Cancelar</button>
+                <button class="action-btn btn-print" onclick="deleteAllExpenses()">Excluir Todo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de impresión -->
+    <div class="print-section" id="printSection">
+        <h1 style="text-align: center; margin-bottom: 20px;">Informe Mensual de Gastos</h1>
+
+        <div style="margin-bottom: 30px;">
+            <h2>Gastos Individuales</h2>
+            <div id="print-maria">
+                <h3>Maria: <span id="print-maria-total">0,00&nbsp;BRL</span></h3>
+                <ul id="print-maria-list"></ul>
+            </div>
+            <div id="print-maloryc">
+                <h3>Maloryc: <span id="print-maloryc-total">0,00&nbsp;BRL</span></h3>
+                <ul id="print-maloryc-list"></ul>
+            </div>
+            <div id="print-romulo">
+                <h3>Rômulo: <span id="print-romulo-total">0,00&nbsp;BRL</span></h3>
+                <ul id="print-romulo-list"></ul>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <h2>Gastos Comunes</h2>
+            <div id="print-comun">
+                <h3>Total común: <span id="print-comun-total">300,00&nbsp;BRL</span></h3>
+                <h3>Para cada uno: <span id="print-comun-individual">100,00&nbsp;BRL</span></h3>
+                <ul id="print-comun-list"><li><strong>PIX: 300,00&nbsp;BRL</strong> - luz (31/8/2025, 11:38:01)</li></ul>
+            </div>
+        </div>
+
+        <div>
+            <h2>Totales Finales</h2>
+            <p>Maria: <span id="print-final-maria">100,00&nbsp;BRL</span></p>
+            <p>Maloryc: <span id="print-final-maloryc">100,00&nbsp;BRL</span></p>
+            <p>Rômulo: <span id="print-final-romulo">100,00&nbsp;BRL</span></p>
+        </div>
+
+        <p style="margin-top: 30px; text-align: center;">Informe generado el: <span id="print-date">31/8/2025 11:38:07</span></p>
+    </div>
+
+    <footer>
+        <p>Sistema de Control de Gastos Compartidos - 2023</p>
+    </footer>
+
+    <script>
+        // Datos de la aplicación
+        let expenses = {
+            maria: [],
+            maloryc: [],
+            romulo: [],
+            comun: []
+        };
+
+        // Variables para el modal
+        let currentPersonForModal = '';
+        let currentTypeForModal = '';
+        const securityPin = '3333';
+
+        // Formatear valor en Real Brasileño
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'BRL' }).format(value); // Usando es-ES para formato español de número
+        }
+
+        // Cargar datos guardados al iniciar
+        function loadData() {
+            const savedData = localStorage.getItem('sharedExpenses');
+            if (savedData) {
+                expenses = JSON.parse(savedData);
+                updateAllDisplays();
+            }
+        }
+
+        // Guardar datos en localStorage
+        function saveData() {
+            localStorage.setItem('sharedExpenses', JSON.stringify(expenses));
+        }
+
+        // Abrir modal para añadir gasto
+        function openModal(person, type) {
+            currentPersonForModal = person;
+            currentTypeForModal = type;
+
+            const modalTitle = document.getElementById('modal-title');
+            const personName = getPersonName(person);
+            modalTitle.textContent = `Añadir gasto en ${type} - ${personName}`;
+
+            document.getElementById('amount').value = '';
+            document.getElementById('observation').value = '';
+            document.getElementById('expenseModal').style.display = 'flex';
+            document.getElementById('amount').focus();
+        }
+
+        // Cerrar modal de añadir gasto
+        function closeModal() {
+            document.getElementById('expenseModal').style.display = 'none';
+        }
+
+        // Abrir modal para excluir gastos
+        function openDeleteModal(person) {
+            currentPersonForModal = person;
+
+            const modalTitle = document.getElementById('delete-modal-title');
+            const personName = getPersonName(person);
+            modalTitle.textContent = `Excluir gastos de ${personName}`;
+
+            document.getElementById('pin').value = '';
+            document.getElementById('deleteModal').style.display = 'flex';
+            document.getElementById('pin').focus();
+
+            populateIndividualDeleteOptions(person);
+        }
+
+        // Cerrar modal de exclusión
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+        }
+
+        // Obtener nombre para mostrar
+        function getPersonName(person) {
+            switch(person) {
+                case 'maria': return 'Maria';
+                case 'maloryc': return 'Maloryc';
+                case 'romulo': return 'Rômulo';
+                case 'comun': return 'Gastos Comunes';
+                default: return '';
+            }
+        }
+
+        // Añadir gasto
+        function addExpense() {
+            const amountInput = document.getElementById('amount');
+            const observationInput = document.getElementById('observation');
+            const amount = parseFloat(amountInput.value);
+            const observation = observationInput.value.trim();
+
+            if (isNaN(amount) || amount <= 0) {
+                alert('Por favor, ingrese un valor válido.');
+                amountInput.focus();
+                return;
+            }
+
+            const newExpense = {
+                id: Date.now(), // ID único para futura exclusión individual
+                type: currentTypeForModal,
+                amount: amount,
+                observation: observation || 'Sin observación',
+                date: new Date().toLocaleString('es-ES') // Formato de fecha en español
+            };
+
+            expenses[currentPersonForModal].push(newExpense);
+            saveData();
+            updateAllDisplays();
+            closeModal();
+        }
+
+        // Excluir TODAS las despesas de una persona
+        function deleteAllExpenses() {
+            const pinInput = document.getElementById('pin');
+            const enteredPin = pinInput.value;
+
+            if (enteredPin !== securityPin) {
+                alert('PIN incorrecto. No se pueden excluir los gastos.');
+                pinInput.focus();
+                return;
+            }
+
+            expenses[currentPersonForModal] = [];
+            saveData();
+            updateAllDisplays();
+            closeDeleteModal();
+            alert('Todos los gastos han sido eliminados con éxito.');
+        }
+
+        // Preencher os checkboxes para exclusão individual (se necessário)
+        function populateIndividualDeleteOptions(person) {
+            const deleteOptionsDiv = document.getElementById('individual-delete-options');
+            const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+            deleteOptionsDiv.innerHTML = ''; // Limpa opções anteriores
+
+            if (expenses[person].length === 0) {
+                deleteOptionsDiv.innerHTML = '<p>Ningún gasto para excluir.</p>';
+                deleteSelectedBtn.style.display = 'none';
+                return;
+            }
+
+            deleteSelectedBtn.style.display = 'none'; // Oculto por padrão
+
+            expenses[person].forEach((expense) => {
+                const div = document.createElement('div');
+                div.className = 'expense-item';
+                div.innerHTML = `
+                    <label for="delete-cb-${expense.id}">
+                        <input type="checkbox" id="delete-cb-${expense.id}" class="individual-expense-checkbox" data-expense-id="${expense.id}" data-person="${person}" onchange="handleSelectionChange()">
+                        <div class="expense-content">
+                            <div class="expense-type">${expense.type}: ${formatCurrency(expense.amount)}</div>
+                            <div class="expense-obs">${expense.observation}</div>
+                            <div class="expense-date">${expense.date}</div>
+                        </div>
+                    </label>
+                `;
+                deleteOptionsDiv.appendChild(div);
+            });
+        }
+
+        // Excluir despesas selecionadas
+        function deleteSelectedExpenses() {
+            const pinInput = document.getElementById('pin');
+            const enteredPin = pinInput.value;
+
+            if (enteredPin !== securityPin) {
+                alert('PIN incorrecto. No se pueden excluir los gastos.');
+                pinInput.focus();
+                return;
+            }
+
+            const person = currentPersonForModal;
+            const checkboxes = document.querySelectorAll(`#individual-delete-options .individual-expense-checkbox:checked`);
+
+            if (checkboxes.length === 0) {
+                alert('Por favor, seleccione al menos un gasto para excluir.');
+                return;
+            }
+
+            const idsToDelete = Array.from(checkboxes).map(cb => cb.getAttribute('data-expense-id'));
+
+            expenses[person] = expenses[person].filter(expense => !idsToDelete.includes(expense.id.toString()));
+
+            saveData();
+            updateAllDisplays();
+            closeDeleteModal();
+            alert(`${idsToDelete.length} gasto(s) excluido(s) con éxito.`);
+        }
+
+        // Manipula a visibilidade do botão "Excluir Selecionados"
+        function handleSelectionChange() {
+            const checkboxes = document.querySelectorAll(`#individual-delete-options .individual-expense-checkbox:checked`);
+            const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+            if (checkboxes.length > 0) {
+                deleteSelectedBtn.style.display = 'block';
+            } else {
+                deleteSelectedBtn.style.display = 'none';
+            }
+        }
+
+        // Atualiza a lista de despesas com botões de excluir individuais
+        function updateExpensesList(person) {
+            const expensesList = document.getElementById(`${person}-expenses`);
+            expensesList.innerHTML = '';
+
+            expenses[person].forEach(expense => {
+                const expenseItemDiv = document.createElement('div');
+                expenseItemDiv.className = 'expense-item';
+                expenseItemDiv.innerHTML = `
+                    <div class="expense-content">
+                        <div class="expense-type">${expense.type}: ${formatCurrency(expense.amount)}</div>
+                        <div class="expense-obs">${expense.observation}</div>
+                        <div class="expense-date">${expense.date}</div>
+                    </div>
+                    <button class="btn-delete-individual" onclick="requestPinAndDelete('${person}', '${expense.id}')" aria-label="Excluir gasto"></button>
+                `;
+                expensesList.appendChild(expenseItemDiv);
+            });
+        }
+
+        // Solicita PIN antes de deletar uma despesa individual
+        function requestPinAndDelete(person, expenseId) {
+            const enteredPin = prompt("Por favor, ingrese el PIN de seguridad (3333):");
+
+            if (enteredPin === securityPin) {
+                if (confirm('¿Está seguro de que desea excluir este gasto?')) {
+                    expenses[person] = expenses[person].filter(expense => expense.id.toString() !== expenseId);
+                    saveData();
+                    updateAllDisplays();
+                }
+            } else {
+                alert('PIN incorrecto. La exclusión no se realizó.');
+            }
+        }
+
+
+        // Calcular totais para uma pessoa
+        function calculatePersonTotal(person) {
+            return expenses[person].reduce((sum, expense) => sum + expense.amount, 0);
+        }
+
+        // Calcular total comum
+        function calculateCommonTotal() {
+            return expenses.comun.reduce((sum, expense) => sum + expense.amount, 0);
+        }
+
+        // Atualizar a exibição de uma pessoa
+        function updateDisplay(person) {
+            const totalElement = document.getElementById(`${person}-total`);
+            const breakdownElement = document.getElementById(`${person}-breakdown`);
+
+            updateExpensesList(person); // Atualiza a lista de despesas
+
+            const personalTotal = calculatePersonTotal(person);
+            const commonTotal = calculateCommonTotal();
+            const commonIndividual = commonTotal / 3; // Assumindo 3 pessoas
+            const generalTotal = personalTotal + commonIndividual;
+
+            // Atualizar breakdown
+            breakdownElement.innerHTML = `
+                <div>Gastos personales: ${formatCurrency(personalTotal)}</div>
+                <div>Parte de gastos comunes: ${formatCurrency(commonIndividual)}</div>
+            `;
+
+            // Atualizar total
+            totalElement.textContent = `Total: ${formatCurrency(generalTotal)}`;
+        }
+
+        // Atualizar a exibição de despesas comuns
+        function updateCommonDisplay() {
+            const expensesList = document.getElementById('comun-expenses');
+            const totalElement = document.getElementById('comun-total');
+            const individualElement = document.getElementById('comun-individual');
+
+            expensesList.innerHTML = ''; // Limpa lista
+
+            const commonTotal = calculateCommonTotal();
+            const commonIndividual = commonTotal / 3; // Assumindo 3 pessoas
+
+            expenses.comun.forEach(expense => {
+                const expenseItemDiv = document.createElement('div');
+                expenseItemDiv.className = 'expense-item';
+                expenseItemDiv.innerHTML = `
+                    <div class="expense-content">
+                        <div class="expense-type">${expense.type}: ${formatCurrency(expense.amount)}</div>
+                        <div class="expense-obs">${expense.observation}</div>
+                        <div class="expense-date">${expense.date}</div>
+                    </div>
+                    <button class="btn-delete-individual" onclick="requestPinAndDelete('comun', '${expense.id}')" aria-label="Excluir gasto"></button>
+                `;
+                expensesList.appendChild(expenseItemDiv);
+            });
+
+            // Atualizar totais
+            totalElement.textContent = `Total: ${formatCurrency(commonTotal)}`;
+            individualElement.textContent = `Cada uno: ${formatCurrency(commonIndividual)}`;
+        }
+
+        // Atualizar todas as exibições
+        function updateAllDisplays() {
+            updateDisplay('maria');
+            updateDisplay('maloryc');
+            updateDisplay('romulo');
+            updateCommonDisplay();
+        }
+
+        // Imprimir relatório
+        function printReport() {
+            updatePrintSection();
+            window.print();
+        }
+
+        // Atualizar seção de impressão
+        function updatePrintSection() {
+            const now = new Date();
+            document.getElementById('print-date').textContent = now.toLocaleDateString('es-ES') + ' ' + now.toLocaleTimeString('es-ES'); // Formato español
+
+            // Despesas individuais
+            updatePrintPerson('maria');
+            updatePrintPerson('maloryc');
+            updatePrintPerson('romulo');
+
+            // Despesas comuns
+            const commonTotal = calculateCommonTotal();
+            const commonIndividual = commonTotal / 3;
+
+            document.getElementById('print-comun-total').textContent = formatCurrency(commonTotal);
+            document.getElementById('print-comun-individual').textContent = formatCurrency(commonIndividual);
+
+            const commonList = document.getElementById('print-comun-list');
+            commonList.innerHTML = '';
+            expenses.comun.forEach(expense => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${expense.type}: ${formatCurrency(expense.amount)}</strong> - ${expense.observation} (${expense.date})`;
+                commonList.appendChild(li);
+            });
+
+            // Totais finais
+            const mariaTotal = calculatePersonTotal('maria') + commonIndividual;
+            const malorycTotal = calculatePersonTotal('maloryc') + commonIndividual;
+            const romuloTotal = calculatePersonTotal('romulo') + commonIndividual;
+
+            document.getElementById('print-final-maria').textContent = formatCurrency(mariaTotal);
+            document.getElementById('print-final-maloryc').textContent = formatCurrency(malorycTotal);
+            document.getElementById('print-final-romulo').textContent = formatCurrency(romuloTotal);
+        }
+
+        // Atualizar seção de impressão para uma pessoa
+        function updatePrintPerson(person) {
+            const total = calculatePersonTotal(person);
+            document.getElementById(`print-${person}-total`).textContent = formatCurrency(total);
+
+            const list = document.getElementById(`print-${person}-list`);
+            list.innerHTML = '';
+            expenses[person].forEach(expense => {
+                const li = document.createElement('li');
+                li.innerHTML = `<strong>${expense.type}: ${formatCurrency(expense.amount)}</strong> - ${expense.observation} (${expense.date})`;
+                list.appendChild(li);
+            });
+        }
+
+        // Inicializar a aplicação
+        window.onload = function() {
+            loadData();
+
+            // Fechar modais ao clicar fora deles
+            window.onclick = function(event) {
+                const expenseModal = document.getElementById('expenseModal');
+                const deleteModal = document.getElementById('deleteModal');
+
+                if (event.target === expenseModal) {
+                    closeModal();
+                }
+
+                if (event.target === deleteModal) {
+                    closeDeleteModal();
+                }
+            };
+        };
+    </script>
+
+</body></html>
